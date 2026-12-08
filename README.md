@@ -47,11 +47,24 @@ We make the results available for analysis and verify the answer in SQL.
 
 ## Run the demo
 
-1. In Snowsight, select a warehouse and use a role that can create the demo objects. Run Part 1 of [the ingestion worksheet](sql/01_ingest_and_verify.sql).
-2. Upload [appointments.csv](data/appointments.csv) and [clinic_staffing.csv](data/clinic_staffing.csv) to the root of `CLINIC_WAIT_DEMO.RAW.DEMO_STAGE`. Run Part 2. Expect 144 appointments and 24 staffing records.
-3. Run [the transformation worksheet](sql/02_transform.sql). Change `COMPUTE_WH` to your warehouse if needed. The appointment table calculates wait from check-in to consultation start. The hourly table aggregates to one row per clinic and check-in hour before joining staffing on both fields.
-4. Run [the Semantic View worksheet](sql/03_semantic_view.sql). Use its final query to verify the numbers. [The YAML definition](semantic/clinic_wait_semantic.yaml) is an alternative representation. The average wait metric divides total wait seconds by valid waits and converts to minutes.
-5. In Agent Studio, create `CLINIC_WAIT_AGENT` in `CLINIC_WAIT_DEMO.ANALYTICS`. Add a Cortex Analyst tool named `CLINIC_WAIT_ANALYST` backed by `CLINIC_WAIT_SEMANTIC`. Select your query warehouse, save, and publish the agent for use in CoWork.
+### 1. Ingestion
+
+1. In Snowsight, select a warehouse and a role that can create the demo objects. Run Part 1 of [01_ingest_and_verify.sql](sql/01_ingest_and_verify.sql) to create the raw tables, file format, and internal stage.
+2. Upload [appointments.csv](data/appointments.csv) and [clinic_staffing.csv](data/clinic_staffing.csv) to the root of `CLINIC_WAIT_DEMO.RAW.DEMO_STAGE`.
+3. Run Part 2 to load both files with `COPY INTO`. Confirm there are **144 appointments** and **24 staffing records**, then run the final query to establish the SQL baseline.
+
+### 2. Transformation
+
+1. Run [02_Dynamic_Table.sql](sql/02_Dynamic_Table.sql). Replace `COMPUTE_WH` if your warehouse has a different name.
+2. `APPOINTMENT_WAITS_DT` measures the time from check-in to consultation start. `CLINIC_HOURLY_WAIT_DT` groups appointments by clinic and check-in hour before joining staffing on those same fields.
+3. Run the verification query at the end of the worksheet. At 10 a.m. for `CLINIC_A`, the average wait should be **10 minutes** on December 1–3 and **30 minutes** on December 4, 2026.
+
+### 3. Delivery
+
+1. Open [insight.sv.yaml](semantic/insight.sv.yaml) in the Snowsight Semantic View editor and deploy it as `CLINIC_WAIT_DEMO.ANALYTICS.CLINIC_WAIT_SEMANTIC`. The [CoCo prompt](semantic/coco_semantic_view_prompt.md) documents how the view was generated. The YAML includes the metric definitions and custom instructions.
+2. Test the deployed Semantic View in Cortex Analyst using the spike question below.
+3. In Agent Studio, configure `CLINIC_WAIT_AGENT` in `CLINIC_WAIT_DEMO.ANALYTICS` using the [agent instructions](agent/agent_instructions.md). Add the `CLINIC_WAIT_ANALYST` tool, select the Semantic View and query warehouse, then save and publish the agent.
+4. In CoWork, ask the question below and compare the agent’s answer with the SQL baseline. Expect **CLINIC_A at 10 a.m. on December 4**, with waits rising from **10 to 30 minutes**, volume holding at **6 appointments per clinic-hour**, and staffing falling from **3 clinicians to 1**.
 
 ## Ask in CoWork
 
