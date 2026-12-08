@@ -34,4 +34,3 @@ The expected top result is **CLINIC_A at 10 a.m.**
 
 The staffing drop coincided with the wait-time spike. Establishing the cause would require additional evidence, such as visit durations and clinician activity during the hour.
 
-Inspired by the [Snowflake data ingestion, transformation, and delivery workshop](https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/).
