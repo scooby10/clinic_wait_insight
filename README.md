@@ -55,6 +55,8 @@ We make the results available for analysis and verify the answer in SQL.
 
 ## Ask in CoWork
 
+[View the Snowflake demo result](https://ai.snowflake.com/ccuzkro/pr42371/#/artifacts/share/bacf0e13-04a4-4b2d-aa32-1c8ee096a8bc)
+
 > Which clinic and check-in hour had the largest increase in average wait on December 4, 2026 compared with the same clinic and clock hour on December 1–3? Show the top result and compare average wait, appointments per clinic-hour, and clinicians on duty.
 
 The expected top result is **CLINIC_A at 10 a.m.**
