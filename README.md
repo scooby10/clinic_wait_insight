@@ -2,15 +2,48 @@
 
 A Snowflake and Cortex AI proof of concept for investigating clinic wait-time spikes using synthetic appointment and staffing data.
 
+## Ingestion, Transformation, and Delivery
+
 ```mermaid
 flowchart TD
-    A["Synthetic CSVs"] --> S["Internal stage and COPY INTO"]
-    S --> R["Raw appointment and staffing tables"]
-    R --> D["Dynamic Tables for appointment waits and hourly metrics"]
-    D --> V["Semantic View"]
-    V --> C["Cortex Analyst and Cortex Agent in CoWork"]
-    D --> Q["SQL verification"]
+    subgraph I["Ingestion"]
+        A["Synthetic appointment and staffing CSVs"] --> S["Internal stage"]
+        S -->|"COPY INTO"| R["Raw appointment and staffing tables"]
+    end
+    subgraph T["Transformation"]
+        W["Appointment-level waits"] --> H["Clinic-hour wait and staffing metrics"]
+    end
+    subgraph D["Delivery"]
+        V["Semantic View"] --> C["Cortex Analyst and Cortex Agent"]
+        C --> U["Snowflake CoWork"]
+    end
+    R -->|"Appointments"| W
+    R -->|"Hourly staffing"| H
+    H --> V
+    H --> Q["SQL verification"]
 ```
+
+**Ingestion**
+
+We load two synthetic CSVs through a Snowflake internal stage using `COPY INTO`.
+
+- **Appointments** records check-in and consultation start times for 144 appointments.
+- **Clinic staffing** records clinicians on duty for 24 clinic-hours.
+
+**Transformation**
+
+We use **Snowflake Dynamic Tables** to calculate appointment waits and join them with staffing data.
+
+- `APPOINTMENT_WAITS_DT` calculates wait time from check-in to consultation start.
+- `CLINIC_HOURLY_WAIT_DT` groups appointments by clinic and check-in hour before joining staffing at the same level of detail.
+
+**Delivery**
+
+We make the results available for analysis and verify the answer in SQL.
+
+- A **Semantic View** defines total appointments, average wait minutes, and average clinicians on duty.
+- A **Cortex Agent** uses **Cortex Analyst** to query those metrics.
+- **Snowflake CoWork** lets users ask where waits spiked and what changed in appointment volume and staffing.
 
 ## Run the demo
 
