@@ -6,20 +6,6 @@ A proof of concept that uses a Cortex Agent to find an operational spike in clin
 
 > All data in this repository is synthetic. No patient or client data is used.
 
-## The result
-
-Asked to find the largest wait-time increase on December 4, 2026, the agent identified **CLINIC_A at 10 a.m.**:
-
-| Metric | Dec 1–3 baseline | Dec 4 | Change |
-|---|---:|---:|---:|
-| Average wait | 10 min | 30 min | 3× |
-| Appointments per clinic-hour | 6 | 6 | No change |
-| Clinicians on duty | 3 | 1 | −2 |
-
-The same numbers come back from a plain SQL query, so the answer is verified, not just generated.
-
-**What this does and does not show.** Demand stayed flat while staffing fell, so the staffing drop is the obvious lead. It is not a proven cause. Confirming it would need more evidence, such as consultation durations and clinician activity during that hour.
-
 ## Why this approach
 
 - **Reusable pattern.** Compare a spike period with the same clinic and clock hour in a baseline, then check whether volume or capacity changed. The same structure works for other operational metrics.
