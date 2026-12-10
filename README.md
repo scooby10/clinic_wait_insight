@@ -86,43 +86,28 @@ clinic_wait_insight/
 
 ## Build it
 
-### 1. Load the data
+### Ingestion
 
-1. Run Part 1 of [`01_ingest_and_verify.sql`](sql/01_ingest_and_verify.sql). It creates the database, the `LANDING` and `INSIGHTS` schemas, the file format, the stage and the raw tables.
-2. In **Add data → Load files into a Stage**, upload `data/appointments.csv` and `data/clinic_staffing.csv` to `CLINIC_OPS_INSIGHT.LANDING.DEMO_STAGE`, leaving the path empty.
-3. Run Part 2.
+1. Run Part 1 of [`01_ingest_and_verify.sql`](sql/01_ingest_and_verify.sql) to create the database, schemas, stage and raw tables.
+2. Upload `data/appointments.csv` and `data/clinic_staffing.csv` to `LANDING.DEMO_STAGE`, then run Part 2 to load them.
 
-**Check:** 144 appointments and 24 staffing rows. The baseline query shows `CLINIC_A` at 10:00 with a 10-minute wait on Dec 1–3 and 30 minutes on Dec 4.
+**Check:** 144 appointments, 24 staffing rows.
 
-### 2. Build the Dynamic Tables
+### Transformation
 
-Run [`02_Dynamic_Table.sql`](sql/02_Dynamic_Table.sql).
+1. Run [`02_Dynamic_Table.sql`](sql/02_Dynamic_Table.sql) to build waits per appointment and per clinic-hour.
+2. Run [`03_daily_spike_check.sql`](sql/03_daily_spike_check.sql) to create `SPIKE_ALERTS` and the `CHECK_DAILY_SPIKE` procedure.
 
-**Check:** the verification query returns the same four rows for `CLINIC_A` at 10:00, with `VALID_WAIT_COUNT` = 6.
+**Check:** one alert for `CLINIC_A`, Dec 4, 10:00, wait 10 → 30 minutes, `STAFFING_DOWN`.
 
-### 3. Create the daily spike check
+### Delivery
 
-Run [`03_daily_spike_check.sql`](sql/03_daily_spike_check.sql). It creates `SPIKE_ALERTS` and `CHECK_DAILY_SPIKE`, then runs the check once.
+1. Create the Semantic View with CoCo using [`coco_semantic_view_prompt.md`](semantic/coco_semantic_view_prompt.md), or deploy [`insight.sv.yaml`](semantic/insight.sv.yaml) with [`03b_deploy_semantic_view.sql`](sql/03b_deploy_semantic_view.sql).
+2. Create `CLINIC_WAIT_AGENT` in Agent Studio from [`agent_instructions.md`](agent/agent_instructions.md), with the Semantic View as its tool.
+3. Run [`04_schedule_task.sql`](sql/04_schedule_task.sql) to schedule the daily check, then [`05_verify_alert.sql`](sql/05_verify_alert.sql) to verify it.
+4. Set up the daily CoWork summary from [`cowork_automation.md`](agent/cowork_automation.md).
 
-**Check:** one alert for `CLINIC_A`, 2026-12-04 10:00, wait 10.00 → 30.00 minutes, change observed `STAFFING_DOWN`.
-
-### 4. Create the Semantic View
-
-In **AI → Analyst → Create with Autopilot in Workspaces → Create with CoCo**, follow [`coco_semantic_view_prompt.md`](semantic/coco_semantic_view_prompt.md): send the prompt, review the draft against the checklist, add the custom instructions, and publish it as `CLINIC_OPS_INSIGHT.INSIGHTS.CLINIC_WAIT_SEMANTIC`. The published result is [`insight.sv.yaml`](semantic/insight.sv.yaml); [`03b_deploy_semantic_view.sql`](sql/03b_deploy_semantic_view.sql) deploys the same YAML with SQL.
-
-**Check:** in Cortex Analyst, the December 4 spike question returns `CLINIC_A` at 10:00, 10 → 30 minutes.
-
-### 5. Create the agent
-
-In **AI → Agent Studio**, create `CLINIC_WAIT_AGENT` in `CLINIC_OPS_INSIGHT.INSIGHTS` using [`agent_instructions.md`](agent/agent_instructions.md): description and example questions, orchestration and response instructions, and the Semantic View as the tool `CLINIC_WAIT_ANALYST`. Turn off the Code Execution tool so every number comes from the Semantic View.
-
-**Check:** asked to *summarize the latest spike alert*, the agent reports what happened, what changed, what weakens the explanation and what to check next, using the stored numbers.
-
-### 6. Ask in CoWork
-
-In **AI → Snowflake CoWork**, select the agent and ask:
-
-> Which clinic and check-in hour had the largest increase in average wait on December 4, 2026 compared with the same clinic and clock hour on December 1–3? Show the top result and compare average wait, appointments per clinic-hour, and clinicians on duty.
+**Check:** all verification rows return `MATCH`, and the agent in CoWork reports the same spike.
 
 | Metric | Dec 1–3 baseline | Dec 4 |
 |---|---:|---:|
@@ -130,35 +115,14 @@ In **AI → Snowflake CoWork**, select the agent and ask:
 | Appointments per clinic-hour | 6 | 6 |
 | Clinicians on duty | 3 | 1 |
 
-Asked about the cause, the agent describes the staffing drop as an observation and lists the evidence that would test it.
+### Realistic dataset (optional)
 
-### 7. Schedule and verify
+Upload `data/generated/` to the stage path `generated` and run [`06_load_generated_data.sql`](sql/06_load_generated_data.sql). It produces two alerts the agent must tell apart:
 
-1. Run [`04_schedule_task.sql`](sql/04_schedule_task.sql). It creates `DAILY_SPIKE_CHECK_TASK` for 07:00 India time, resumes it and runs it once.
-2. Run [`05_verify_alert.sql`](sql/05_verify_alert.sql).
-
-**Check:** the task history shows `SUCCEEDED`, and all five verification rows return `MATCH`.
-
-### 8. Set up the daily summary
-
-Follow [`cowork_automation.md`](agent/cowork_automation.md) to create a CoWork automation that summarizes the newest alert every day at 07:30. Automations run with your default role, so make sure it can read `SPIKE_ALERTS` and the Semantic View.
-
-### 9. Switch to the realistic dataset (optional)
-
-1. Upload both files from `data/generated/` to the stage with the path `generated`.
-2. Run [`06_load_generated_data.sql`](sql/06_load_generated_data.sql). It reloads the raw tables and replays the daily check for Dec 2–14.
-3. Run `05_verify_alert.sql` again.
-
-**Check:** 2,697 appointments, 448 staffing rows, and two alerts:
-
-| Date | Clinic and hour | Average wait (min) | Appointments | Clinicians | Change observed |
-|---|---|---|---|---|---|
-| Dec 13 | `CLINIC_B`, 15:00 | 10.17 → 19.83 | 6.00 → 12 | 3 → 3 | `VOLUME_UP` |
-| Dec 14 | `CLINIC_A`, 10:00 | 11.45 → 28.33 | 6.67 → 6 | 3 → 1 | `STAFFING_DOWN` |
-
-For Dec 14, the agent points out that `CLINIC_C` had one clinician on Dec 12 at 14:00 with a normal wait, because it had only 2 appointments, so staffing alone may not explain the spike.
-
-To return to the demo dataset, truncate `LANDING.APPOINTMENTS`, `LANDING.CLINIC_STAFFING` and `INSIGHTS.SPIKE_ALERTS`, run `REMOVE @CLINIC_OPS_INSIGHT.LANDING.DEMO_STAGE/generated/;`, then run Part 2 of `01` and then `03`.
+| Date | Clinic and hour | Average wait (min) | Change observed |
+|---|---|---|---|
+| Dec 13 | `CLINIC_B`, 15:00 | 10.17 → 19.83 | `VOLUME_UP` |
+| Dec 14 | `CLINIC_A`, 10:00 | 11.45 → 28.33 | `STAFFING_DOWN` |
 
 ## Questions to ask the agent
 
