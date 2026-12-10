@@ -78,12 +78,6 @@ clinic_wait_insight/
     └── cowork_automation.md          # daily CoWork summary setup
 ```
 
-## Prerequisites
-
-- A Snowflake account with Cortex Analyst, Cortex Agents and Snowflake CoWork
-- A role that can create databases, Dynamic Tables, procedures, tasks, Semantic Views and agents, with the `EXECUTE TASK` privilege
-- A warehouse. The scripts use `COMPUTE_WH`; replace it in `02` and `04` if yours has a different name
-
 ## Build it
 
 ### Ingestion
@@ -115,14 +109,6 @@ clinic_wait_insight/
 | Appointments per clinic-hour | 6 | 6 |
 | Clinicians on duty | 3 | 1 |
 
-### Realistic dataset (optional)
-
-Upload `data/generated/` to the stage path `generated` and run [`06_load_generated_data.sql`](sql/06_load_generated_data.sql). It produces two alerts the agent must tell apart:
-
-| Date | Clinic and hour | Average wait (min) | Change observed |
-|---|---|---|---|
-| Dec 13 | `CLINIC_B`, 15:00 | 10.17 → 19.83 | `VOLUME_UP` |
-| Dec 14 | `CLINIC_A`, 10:00 | 11.45 → 28.33 | `STAFFING_DOWN` |
 
 ## Questions to ask the agent
 
@@ -130,11 +116,3 @@ Upload `data/generated/` to the stage path `generated` and run [`06_load_generat
 - *Compare the December 13 and December 14 alerts. What was different about them?*
 - *What could have caused the spike, and what evidence would confirm it?*
 
-## Clean up
-
-```sql
-ALTER TASK CLINIC_OPS_INSIGHT.INSIGHTS.DAILY_SPIKE_CHECK_TASK SUSPEND;
-DROP DATABASE IF EXISTS CLINIC_OPS_INSIGHT;
-```
-
-Delete the daily summary in the CoWork **Automations** tab, and the agent in Agent Studio if it remains.
