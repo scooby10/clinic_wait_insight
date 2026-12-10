@@ -156,23 +156,3 @@ To use it, upload both files from `data/generated/` to a `generated/` folder in 
 
 The agent's answer is accepted only when it matches the SQL baseline from the Run the demo steps. In this demo, both return the same clinic, hour, and metrics. If they ever disagree, the SQL wins and the semantic definitions or agent instructions need fixing.
 
-## Limitations
-
-- The data is synthetic, with deliberately planted spikes.
-- Staffing is recorded per hour, so the data cannot show changes within an hour.
-- There are no consultation durations, patient mix, or clinician activity data, so the cause cannot be tested.
-
-## Next steps
-
-- Add consultation end times to separate waiting time from consultation time.
-- Add patient acuity or visit type to check whether case mix changed.
-- Send alerts to Slack or Teams as well as email.
-- Compare against the same weekday in previous weeks, not just the previous days.
-
-## Clean up
-
-```sql
-DROP DATABASE IF EXISTS CLINIC_OPS_INSIGHT;
-```
-
-Remove the agent from Agent Studio separately if it is not dropped with the database, and delete the daily summary in the CoWork **Automations** tab.
