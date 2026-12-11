@@ -1,8 +1,5 @@
 # Creating the Semantic View with CoCo
 
-This follows the same flow as Snowflake's "Data Ingestion, Transformation and Delivery with CoCo" guide. `insight.sv.yaml` (deployed with `sql/03b_deploy_semantic_view.sql`) is the equivalent result, kept as a fallback.
-
-
 ## Prompt
 
 ```text
