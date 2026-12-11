@@ -66,7 +66,6 @@ clinic_wait_insight/
 │   ├── 01_ingest_and_verify.sql      # database, schemas, stage, raw tables, load, SQL baseline
 │   ├── 02_Dynamic_Table.sql          # Dynamic Tables and verification query
 │   ├── 03_daily_spike_check.sql      # SPIKE_ALERTS table and CHECK_DAILY_SPIKE procedure
-│   ├── 03b_deploy_semantic_view.sql  # deploys the Semantic View from YAML (alternative to CoCo)
 │   ├── 04_schedule_task.sql          # daily task at 07:00 India time
 │   ├── 05_verify_alert.sql           # recomputes the latest alert from raw data
 │   └── 06_load_generated_data.sql    # switches to the realistic dataset
