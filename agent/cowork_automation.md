@@ -44,9 +44,3 @@ Use the stored alert numbers exactly. If there is no alert for the latest date,
 say that the daily check found no spike.
 ```
 
-## For the talk
-
-- To show it without waiting until 07:30, run `EXECUTE TASK` in `04_schedule_task.sql`, then open the automation and run it now, or ask the summary prompt in the chat.
-- Run `05_verify_alert.sql` next to the agent's summary on screen. Every row should say `MATCH`.
-- With the larger dataset ([`06_load_generated_data.sql`](../sql/06_load_generated_data.sql)), the latest alert is a staffing drop at CLINIC_A, and one other hour (CLINIC_C, 2026-12-12 14:00) had a single clinician with a normal wait. The agent should point this out instead of blaming staffing outright.
-- Pause the automation in the **Automations** tab and suspend the task after the talk.
