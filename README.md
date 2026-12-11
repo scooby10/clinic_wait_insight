@@ -96,10 +96,9 @@ clinic_wait_insight/
 
 ### Delivery
 
-1. Create the Semantic View with CoCo using [`coco_semantic_view_prompt.md`](semantic/coco_semantic_view_prompt.md), or deploy [`insight.sv.yaml`](semantic/insight.sv.yaml) with [`03b_deploy_semantic_view.sql`](sql/03b_deploy_semantic_view.sql).
+1. Create the Semantic View with CoCo using [`coco_semantic_view_prompt.md`](semantic/coco_semantic_view_prompt.md).
 2. Create `CLINIC_WAIT_AGENT` in Agent Studio from [`agent_instructions.md`](agent/agent_instructions.md), with the Semantic View as its tool.
 3. Run [`04_schedule_task.sql`](sql/04_schedule_task.sql) to schedule the daily check, then [`05_verify_alert.sql`](sql/05_verify_alert.sql) to verify it.
-4. Set up the daily CoWork summary from [`cowork_automation.md`](agent/cowork_automation.md).
 
 **Check:** all verification rows return `MATCH`, and the agent in CoWork reports the same spike.
 
