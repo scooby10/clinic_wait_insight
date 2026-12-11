@@ -72,10 +72,10 @@ clinic_wait_insight/
 │   └── 06_load_generated_data.sql    # switches to the realistic dataset
 ├── semantic/
 │   ├── insight.sv.yaml               # Semantic View, generated with CoCo
-│   └── coco_semantic_view_prompt.md  # CoCo prompt, review checklist, custom instructions
+│   └── coco_semantic_view_prompt.md  # CoCo prompt
 └── agent/
     ├── agent_instructions.md         # Cortex Agent configuration
-    └── cowork_automation.md          # daily CoWork summary setup
+   
 ```
 
 ## Build it
