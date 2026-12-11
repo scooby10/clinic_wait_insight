@@ -74,6 +74,4 @@ Use the alert's numbers exactly as stored. Do not recalculate them.
 | Semantic View | `CLINIC_OPS_INSIGHT.INSIGHTS.CLINIC_WAIT_SEMANTIC` |
 | Warehouse | `COMPUTE_WH` |
 
-### Tool description
-
-Analyzes average appointment wait time, appointment volume, and clinician staffing by clinic, check-in date, and check-in hour, and reads the daily spike alerts in SPIKE_ALERTS. Use this tool to find the largest wait-time increase, compare the affected clinic-hour with the same clinic and hour in the requested baseline period, and summarize the latest alert.
+hour, and reads the daily spike alerts in SPIKE_ALERTS. Use this tool to find the largest wait-time increase, compare the affected clinic-hour with the same clinic and hour in the requested baseline period, and summarize the latest alert.
