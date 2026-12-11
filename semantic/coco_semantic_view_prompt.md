@@ -2,17 +2,6 @@
 
 This follows the same flow as Snowflake's "Data Ingestion, Transformation and Delivery with CoCo" guide. `insight.sv.yaml` (deployed with `sql/03b_deploy_semantic_view.sql`) is the equivalent result, kept as a fallback.
 
-## Steps
-
-1. If the view already exists from `03b`, drop it so the name is free:
-   ```sql
-   DROP SEMANTIC VIEW IF EXISTS CLINIC_OPS_INSIGHT.INSIGHTS.CLINIC_WAIT_SEMANTIC;
-   ```
-2. In Snowsight, go to **AI → Analyst** and click **Create with Autopilot in Workspaces**.
-3. Click **Create with CoCo** and send the prompt below. CoCo creates an editable draft; it does not publish anything.
-4. Review the draft against the checklist below and fix any mismatch.
-5. Paste the custom instructions below into the view's custom instructions.
-6. Click **Publish** and confirm name `CLINIC_WAIT_SEMANTIC`, database `CLINIC_OPS_INSIGHT`, schema `INSIGHTS`.
 
 ## Prompt
 
@@ -37,14 +26,6 @@ Do not define a relationship between the two tables. Staffing is already joined 
 Add clear descriptions for every dimension, fact and metric. Describe CHANGE_OBSERVED as an observation that coincided with the spike, not a cause.
 ```
 
-## Review checklist
-
-- [ ] Both source tables are present.
-- [ ] `CLINIC_HOURLY_WAIT_DT` has the unique key `(CLINIC_ID, HOUR_START)`; `SPIKE_ALERTS` has `CHECK_DATE`. Hover over a table name and click the pencil icon to check.
-- [ ] No relationship between the two tables.
-- [ ] Metrics `TOTAL_APPOINTMENTS`, `AVERAGE_WAIT_MINUTES` and `AVERAGE_CLINICIANS_ON_DUTY` with the formulas above. `AVERAGE_WAIT_MINUTES` must divide total seconds by valid waits, not average the hourly averages.
-- [ ] The eight `SPIKE_ALERTS` facts and `CHANGE_OBSERVED` are present.
-- Extra time dimensions or metrics from CoCo are fine.
 
 ## Custom instructions
 
